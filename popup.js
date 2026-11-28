@@ -1,66 +1,46 @@
 const switches = [...document.querySelectorAll('input[role="switch"]')];
 const status = document.querySelector('#status');
 const privacy = document.querySelector('#privacy');
+const updated = new Set();
 
 document.querySelector('#privacy-button').addEventListener('click', () => privacy.showModal());
 
-function pageState(hidden) {
-  if (!['www.youtube.com', 'youtube.com'].includes(location.hostname)) return null;
-  const root = document.documentElement;
-  if (hidden !== undefined) {
-    if (hidden.length) root.setAttribute('data-localtab-focus', hidden.join(' '));
-    else root.removeAttribute('data-localtab-focus');
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local') return;
+  for (const control of switches) {
+    if (!Object.hasOwn(changes, control.id)) continue;
+    updated.add(control.id);
+    control.checked = changes[control.id].newValue === true;
   }
-  return {
-    hidden: (root.getAttribute('data-localtab-focus') ?? '').split(' '),
-    stylesheet: getComputedStyle(root).getPropertyValue('--localtab-focus-css').trim() === 'ready'
-  };
-}
+});
 
-async function update(tabId, hidden) {
-  for (const control of switches) control.disabled = true;
-  try {
-    const [page] = await chrome.scripting.executeScript({
-      target: { tabId },
-      func: pageState
-    });
-    if (!page?.documentId || !page.result) throw new Error('YouTube page unavailable');
-
-    let result = page.result;
-    if (hidden !== undefined) {
-      const target = { tabId, documentIds: [page.documentId] };
-      if (hidden.length && !result.stylesheet) {
-        await chrome.scripting.insertCSS({ target, files: ['focus.css'], origin: 'USER' });
+for (const control of switches) {
+  control.addEventListener('change', async () => {
+    const checked = control.checked;
+    control.disabled = true;
+    try {
+      await chrome.storage.local.set({ [control.id]: checked });
+      status.textContent = 'Saved on this device.';
+    } catch {
+      try {
+        const values = await chrome.storage.local.get(control.id);
+        control.checked = values[control.id] === true;
+      } catch {
+        control.checked = !checked;
       }
-      const [updated] = await chrome.scripting.executeScript({ target, func: pageState, args: [hidden] });
-      if (!updated?.result) throw new Error('YouTube page unavailable');
-      result = updated.result;
-    }
-
-    for (const control of switches) {
-      control.checked = result.hidden.includes(control.id);
+      status.textContent = 'Couldn’t save that setting. Try again.';
+    } finally {
       control.disabled = false;
     }
-    status.textContent = 'Applies to this YouTube tab until you reload.';
-  } catch {
-    status.textContent = 'Open YouTube on desktop to use these controls.';
-  }
+  });
 }
 
-(async () => {
-  try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    const url = tab?.url && new URL(tab.url);
-    if (!Number.isInteger(tab?.id) || url?.protocol !== 'https:' ||
-        !['www.youtube.com', 'youtube.com'].includes(url.hostname)) throw new Error('Not a YouTube tab');
-    for (const control of switches) {
-      control.addEventListener('change', () => {
-        const hidden = switches.filter(item => item.checked).map(item => item.id);
-        update(tab.id, hidden);
-      });
-    }
-    await update(tab.id);
-  } catch {
-    status.textContent = 'Open YouTube on desktop to use these controls.';
+chrome.storage.local.get(switches.map(control => control.id)).then(values => {
+  for (const control of switches) {
+    if (!updated.has(control.id)) control.checked = values[control.id] === true;
+    control.disabled = false;
   }
-})();
+  status.textContent = 'Applies to desktop YouTube.';
+}).catch(() => {
+  status.textContent = 'Couldn’t load your settings. Reopen this popup to retry.';
+});
