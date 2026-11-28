@@ -44,3 +44,13 @@ ytd-watch-flexy:not([theater], [fullscreen]) #primary :is(#player, #player-conta
   width: 100% !important;
   max-width: none !important;
 }
+
+/* YouTube sizes this wrapper with aspect-ratio padding, so cap that padding. */
+:root[data-localtab-focus~="recommendations"][data-localtab-focus~="shorts"][data-localtab-focus~="comments"]
+ytd-watch-flexy:not([theater], [fullscreen]) #primary #player-container-inner {
+  padding-top: min(
+    calc(100% * var(--ytd-watch-flexy-height-ratio, 9) / var(--ytd-watch-flexy-width-ratio, 16)),
+    max(1px, calc(100dvh - var(--ytd-watch-flexy-masthead-height, 56px)
+      - var(--ytd-watch-flexy-top-padding, 12px) - 8px))
+  ) !important;
+}

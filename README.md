@@ -17,7 +17,7 @@ Hide distractions on desktop YouTube with three independent switches. Focus for 
 - **Shorts** hides Shorts shelves, cards, and shortcuts in YouTube’s navigation. You can still open a Shorts link directly.
 - **Comments** hides the comments section on video pages.
 
-Your choices are saved on this device and apply to every desktop YouTube tab, including after reloads and browser restarts. Turn on all three switches to hide the watch-page sidebar, including its filters and loading indicator, and let the player use the space. The switches leave playback controls available. YouTube changes its page layout occasionally, so some elements may still appear.
+Your choices are saved on this device and apply to every desktop YouTube tab, including after reloads and browser restarts. Turn on all three switches to hide the watch-page sidebar, including its filters and loading indicator, and let the player use the space. Its height is capped at the visible area below YouTube’s header, so the playback controls stay in view. The switches leave playback controls available. YouTube changes its page layout occasionally, so some elements may still appear.
 
 ## Privacy
 
