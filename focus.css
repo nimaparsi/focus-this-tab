@@ -1,15 +1,12 @@
-/* Hide the home feed's ordinary cards and the watch page's ordinary suggestions.
-   Keep Shorts shelves available for their separate setting. */
-:root[data-localtab-focus~="recommendations"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
-:is(ytd-rich-item-renderer, ytd-rich-section-renderer):not(:has(ytd-reel-shelf-renderer, ytd-shorts-lockup-view-model, yt-shorts-lockup-view-model, a[href^="/shorts/"])),
+/* Keep the home feed available when watch-page recommendations are hidden. */
 :root[data-localtab-focus~="recommendations"] ytd-watch-flexy #related
 :is(ytd-compact-video-renderer, ytd-compact-radio-renderer, ytd-compact-playlist-renderer, yt-lockup-view-model):not(:has(a[href^="/shorts/"])) {
   display: none !important;
 }
 
-:root[data-localtab-focus~="shorts"] :is(ytd-reel-shelf-renderer, ytd-reel-item-renderer),
+:root[data-localtab-focus~="shorts"] :is(ytd-rich-shelf-renderer[is-shorts], ytd-reel-shelf-renderer, ytd-reel-item-renderer),
 :root[data-localtab-focus~="shorts"] :is(ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer, yt-lockup-view-model):has(a[href^="/shorts/"], ytd-shorts-lockup-view-model, yt-shorts-lockup-view-model),
-:root[data-localtab-focus~="shorts"] :is(ytd-rich-section-renderer, ytd-shelf-renderer):has(ytd-reel-shelf-renderer, ytd-shorts-lockup-view-model, yt-shorts-lockup-view-model),
+:root[data-localtab-focus~="shorts"] :is(ytd-rich-section-renderer, ytd-shelf-renderer):has(ytd-rich-shelf-renderer[is-shorts], ytd-reel-shelf-renderer, ytd-shorts-lockup-view-model, yt-shorts-lockup-view-model, a[href="/shorts"], a[href^="/shorts/"]),
 :root[data-localtab-focus~="shorts"] :is(ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer):has(a[href="/shorts"], a[href^="/shorts/"]) {
   display: none !important;
 }
@@ -17,4 +14,33 @@
 :root[data-localtab-focus~="comments"] ytd-watch-flexy ytd-comments,
 :root[data-localtab-focus~="comments"] ytd-engagement-panel-section-list-renderer[target-id^="engagement-panel-comments"] {
   display: none !important;
+}
+
+/* Focus mode collapses the entire watch-page side column and its loading UI. */
+:root[data-localtab-focus~="recommendations"][data-localtab-focus~="shorts"][data-localtab-focus~="comments"]
+ytd-watch-flexy :is(#secondary, #related) {
+  display: none !important;
+}
+
+:root[data-localtab-focus~="recommendations"][data-localtab-focus~="shorts"][data-localtab-focus~="comments"]
+ytd-watch-flexy:not([theater], [fullscreen]) #columns {
+  width: 100% !important;
+  max-width: none !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+:root[data-localtab-focus~="recommendations"][data-localtab-focus~="shorts"][data-localtab-focus~="comments"]
+ytd-watch-flexy:not([theater], [fullscreen]) #primary {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+:root[data-localtab-focus~="recommendations"][data-localtab-focus~="shorts"][data-localtab-focus~="comments"]
+ytd-watch-flexy:not([theater], [fullscreen]) #primary :is(#player, #player-container-outer, #player-container-inner) {
+  width: 100% !important;
+  max-width: none !important;
 }

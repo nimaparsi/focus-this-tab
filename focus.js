@@ -5,8 +5,12 @@ function applySettings() {
   const root = document.documentElement;
   if (!root) return;
   const hidden = features.filter(key => settings.get(key) === true);
+  const wasExpanded = features.every(key => (root.getAttribute('data-localtab-focus') ?? '').split(' ').includes(key));
   if (hidden.length) root.setAttribute('data-localtab-focus', hidden.join(' '));
   else root.removeAttribute('data-localtab-focus');
+  if (wasExpanded !== (hidden.length === features.length) && location.pathname === '/watch') {
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+  }
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {
