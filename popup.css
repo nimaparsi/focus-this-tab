@@ -1,0 +1,123 @@
+:root {
+  color-scheme: light dark;
+  font: 14px/1.5 system-ui, sans-serif;
+  --paper: #fbf8f3;
+  --ink: #222726;
+  --muted: #515956;
+  --line: #dcd7cf;
+  --accent: #006c5c;
+  --switch-off: #6b726e;
+  --thumb: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #222626;
+    --ink: #f9f6ef;
+    --muted: #bbbfb9;
+    --line: #424845;
+    --accent: #65d8bd;
+    --switch-off: #626b67;
+    --thumb: #182320;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  width: 310px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+}
+
+main { padding: 16px; }
+h1 { margin: 0 0 14px; font-size: 22px; line-height: 1.2; letter-spacing: -.025em; }
+h2 { margin: 0; font-size: 19px; }
+p { margin: 10px 0 0; }
+#status { min-height: 21px; color: var(--muted); font-size: 13px; }
+
+.control {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 34px;
+  font-weight: 600;
+}
+
+.control label { cursor: pointer; }
+
+input[role="switch"] {
+  appearance: none;
+  margin: 0;
+  width: 42px;
+  height: 24px;
+  border-radius: 99px;
+  background: var(--switch-off);
+  cursor: pointer;
+  display: grid;
+  align-items: center;
+  padding: 3px;
+}
+
+input[role="switch"]::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+input[role="switch"]:checked { background: var(--accent); }
+input[role="switch"]:checked::before { transform: translateX(18px); background: var(--thumb); }
+input[role="switch"]:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+footer {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+}
+
+a, button {
+  font: inherit;
+  color: var(--accent);
+}
+
+footer button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+dialog {
+  width: calc(100% - 24px);
+  max-height: calc(100% - 16px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 13px;
+}
+
+dialog::backdrop { background: rgb(0 0 0 / 48%); }
+dialog form { margin-top: 10px; }
+dialog button { cursor: pointer; }
+
+.control + .control {
+  border-top: 1px solid var(--line);
+}
